@@ -1,55 +1,96 @@
 /*
  * @file    oled_display.cpp
- * @brief   OLED 显示屏驱动实现 (骨架代码，接入 Adafruit SSD1306 库后完善)
+ * @brief   OLED 显示屏驱动实现 (SSD1306 128×64, I2C)
  */
 
 #include "hal/oled_display.h"
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include "config/pin_config.h"
 
-/* 初始化 -------------------------------------------------------------------*/
+#define SCREEN_WIDTH  128
+#define SCREEN_HEIGHT 64
+
+static Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+static char line_mode[16]    = "MODE:N/A";
+static char line_light[16]   = "LIGHT:N/A";
+static char line_human[16]   = "HUMAN:N/A";
+static char line_led[16]     = "LED:N/A";
+static char line_temp[16]    = "TEMP:--C";
+static char line_humi[16]    = "HUMI:--%";
+
 void OledDisplay::begin() {
-    /* TODO: 初始化 SSD1306，调用 Adafruit_SSD1306 库                          */
-    _ready = false;
-}
-
-/* 清屏 ---------------------------------------------------------------------*/
-void OledDisplay::clear() {
-    /* TODO: display.clearDisplay()                                            */
-}
-
-/* 显示工作模式 (AUTO / MANUAL) ---------------------------------------------*/
-void OledDisplay::showMode(const char* mode) {
-    (void)mode;
-    /* TODO: setCursor + print                                                */
-}
-
-/* 显示光线状态 (DARK / BRIGHT) ---------------------------------------------*/
-void OledDisplay::showLightStatus(const char* status) {
-    (void)status;
-}
-
-/* 显示人体检测 -------------------------------------------------------------*/
-void OledDisplay::showHumanDetected(bool detected) {
-    (void)detected;
-}
-
-/* 显示 LED 状态和亮度 ------------------------------------------------------*/
-void OledDisplay::showLedStatus(bool on, uint8_t brightness) {
-    (void)on;
-    (void)brightness;
-}
-
-/* 显示温湿度 ---------------------------------------------------------------*/
-void OledDisplay::showTemperature(float temp, float humi) {
-    (void)temp;
-    (void)humi;
-}
-
-/* 刷新显示 (按 OLED_INTERVAL_MS 间隔刷新) ----------------------------------*/
-void OledDisplay::refresh() {
-    unsigned long now = millis();
-    if (now - _last_refresh_ms < OLED_INTERVAL_MS) {
+    if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+        _ready = false;
         return;
     }
+    _ready = true;
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.display();
+}
+
+void OledDisplay::clear() {
+    if (!_ready) return;
+    display.clearDisplay();
+}
+
+void OledDisplay::showMode(const char* mode) {
+    snprintf(line_mode, sizeof(line_mode), "MODE:%s", mode);
+}
+
+void OledDisplay::showLightStatus(const char* status) {
+    snprintf(line_light, sizeof(line_light), "LIGHT:%s", status);
+}
+
+void OledDisplay::showHumanDetected(bool detected) {
+    snprintf(line_human, sizeof(line_human), "HUMAN:%s", detected ? "YES" : "NO");
+}
+
+void OledDisplay::showLedStatus(bool on, uint8_t brightness) {
+    if (on) {
+        snprintf(line_led, sizeof(line_led), "LED:ON %d", brightness);
+    } else {
+        snprintf(line_led, sizeof(line_led), "LED:OFF");
+    }
+}
+
+void OledDisplay::showTemperature(float temp, float humi) {
+    snprintf(line_temp, sizeof(line_temp), "TEMP:%dC", (int)temp);
+    snprintf(line_humi, sizeof(line_humi), "HUMI:%d%%", (int)humi);
+}
+
+void OledDisplay::refresh() {
+    if (!_ready) return;
+
+    unsigned long now = millis();
+    if (now - _last_refresh_ms < OLED_INTERVAL_MS) return;
     _last_refresh_ms = now;
-    /* TODO: display.display()                                                */
+
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+
+    display.setCursor(0, 0);
+    display.println(line_mode);
+
+    display.setCursor(0, 12);
+    display.println(line_light);
+
+    display.setCursor(0, 24);
+    display.println(line_human);
+
+    display.setCursor(0, 36);
+    display.println(line_led);
+
+    display.setCursor(0, 48);
+    display.println(line_temp);
+
+    display.setCursor(64, 48);
+    display.println(line_humi);
+
+    display.display();
 }
