@@ -21,8 +21,13 @@ public:
     void setHumidity(float humi);  /* 设置湿度显示                           */
 
 private:
-    void _sendResponse(const String& html); /* 发送 HTTP 响应                 */
-    void _handleRequest(const String& request); /* 解析并处理请求             */
+    void _parseRequest(const String& data);
+    void _handleStatus(const String& connId);
+    void _handleControl(const String& connId, const String& request);
+    void _handleDefault(const String& connId);
+    void _send404(const String& connId);
+    void _sendJson(const String& connId, int code, const String& json);
+    void _sendData(const String& connId, const String& data);
 
     WifiManager& _wifi;     /* WiFi 管理器引用                               */
     ModeManager& _modeMgr;  /* 模式管理器引用                                */

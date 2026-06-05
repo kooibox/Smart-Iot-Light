@@ -19,7 +19,10 @@ public:
     bool connect(const char* ssid, const char* password); /* 连接 WiFi        */
     bool isConnected() const;          /* 是否已连接                          */
     String localIP() const;            /* 获取本机 IP                        */
+    bool hasData();                    /* ESP-01 有数据可读                   */
+    String readAvailable();            /* 读取所有可用数据                     */
     void sendCommand(const char* cmd, unsigned long timeout = 3000);
+    void sendRaw(const char* data, unsigned long len);
     bool waitResponse(const char* expected, unsigned long timeout = 3000);
     void clearBuffer();
 

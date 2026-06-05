@@ -83,3 +83,27 @@ void WifiManager::clearBuffer() {
         _esp.read();
     }
 }
+
+/* 检查 ESP-01 是否有数据可读 ----------------------------------------------*/
+bool WifiManager::hasData() {
+    return _esp.available() > 0;
+}
+
+/* 读取所有可用数据 ---------------------------------------------------------*/
+String WifiManager::readAvailable() {
+    String result = "";
+    unsigned long start = millis();
+    while (millis() - start < 1000) {
+        if (_esp.available()) {
+            char c = _esp.read();
+            result += c;
+            start = millis();
+        }
+    }
+    return result;
+}
+
+/* 发送原始数据 -------------------------------------------------------------*/
+void WifiManager::sendRaw(const char* data, unsigned long len) {
+    _esp.write(data, len);
+}

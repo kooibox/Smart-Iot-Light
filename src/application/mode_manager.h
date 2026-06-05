@@ -27,6 +27,10 @@ public:
     void manualLedOff();             /* 手动关灯                              */
     bool isManualLedOn() const;      /* 手动模式下灯是否亮                    */
 
+    PirSensor& pirSensor() { return _pir; }
+    LightSensor& lightSensor() { return _light; }
+    LedController& ledController() { return _led; }
+
 private:
     void _autoControl();  /* 自动控制：黑夜+有人→开灯，否则关灯              */
 
