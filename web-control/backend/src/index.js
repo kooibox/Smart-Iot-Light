@@ -2,13 +2,14 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const { WebSocketServer } = require('ws');
-const DeviceSimulator = require('./device/simulator');
+const RealDevice = require('./device/real_device');
 const createApiRouter = require('./routes/api');
 
 const PORT = process.env.PORT || 3001;
 const WS_INTERVAL = 2000;
+const ARDUINO_URL = process.env.ARDUINO_URL || 'http://192.168.4.1';
 
-const device = new DeviceSimulator();
+const device = new RealDevice({ arduinoUrl: ARDUINO_URL });
 device.start();
 
 const app = express();
