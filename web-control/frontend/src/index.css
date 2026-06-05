@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/*
+ *  Design System — IoT Smart Lighting Control
+ *
+ *  Fonts:
+ *    Display: 'Bricolage Grotesque', sans-serif
+ *    Body:    'Source Sans 3', sans-serif
+ *    Mono:    'JetBrains Mono', monospace
+ *
+ *  Color Tokens (OKLCH):
+ *    Dark industrial theme with amber accents
+ */
+
+:root {
+    /* Background hierarchy */
+    --bg-base:  oklch(12% 0.01 250);
+    --bg-card:  oklch(17% 0.015 250);
+    --bg-elevated: oklch(22% 0.02 250);
+    --bg-hover: oklch(27% 0.025 250);
+
+    /* Foreground hierarchy */
+    --fg-primary: oklch(92% 0.01 250);
+    --fg-secondary: oklch(65% 0.02 250);
+    --fg-muted: oklch(45% 0.02 250);
+
+    /* Accent — amber/gold for industrial IoT feel */
+    --accent:    oklch(70% 0.15 75);
+    --accent-dim: oklch(55% 0.12 75);
+    --accent-bg: oklch(30% 0.08 75 / 0.15);
+
+    /* Semantic status colors */
+    --status-on:     oklch(65% 0.2 145);
+    --status-off:    oklch(45% 0.02 250);
+    --status-warn:   oklch(70% 0.15 75);
+    --status-danger: oklch(60% 0.2 30);
+    --status-info:   oklch(60% 0.15 220);
+
+    /* Borders */
+    --border: oklch(30% 0.02 250 / 0.6);
+    --border-accent: oklch(55% 0.12 75 / 0.3);
+
+    /* Shadows */
+    --shadow-sm:  0 1px 3px oklch(0% 0 0 / 0.3);
+    --shadow-md:  0 4px 12px oklch(0% 0 0 / 0.4);
+    --shadow-lg:  0 8px 30px oklch(0% 0 0 / 0.5);
+    --shadow-glow: 0 0 20px oklch(70% 0.15 75 / 0.15);
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    /* Typography scale */
+    --font-display: 'Bricolage Grotesque', sans-serif;
+    --font-body: 'Source Sans 3', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* Base */
+html {
+    background-color: var(--bg-base);
+    color: var(--fg-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* Glow pulse animation for LED-on state */
+@keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+.led-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Status dot animation */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.status-dot {
+    animation: blink 1.5s ease-in-out infinite;
+}
+
+/* Card reveal animation */
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-enter {
+    animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.card-enter:nth-child(1) { animation-delay: 0ms; }
+.card-enter:nth-child(2) { animation-delay: 80ms; }
+.card-enter:nth-child(3) { animation-delay: 160ms; }
+.card-enter:nth-child(4) { animation-delay: 240ms; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Glass morphism utility */
+.glass {
+    background: oklch(22% 0.02 250 / 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+}
