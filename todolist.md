@@ -249,12 +249,12 @@ AUTO
 
 ---
 
-## 任务10：接入OLED（+6分）
+## 任务10：接入OLED（+6分） ✅
 
 ### 安装库
 
-* [ ] Adafruit SSD1306
-* [ ] Adafruit GFX
+* [x] Adafruit SSD1306
+* [x] Adafruit GFX
 
 ### 显示内容
 
@@ -262,7 +262,18 @@ AUTO
 MODE:AUTO
 LIGHT:DARK
 HUMAN:YES
-LED:ON
+LED:ON 255
+TEMP:28C
+HUMI:65%
+```
+
+### 接线
+
+```text
+OLED SDA → A4
+OLED SCL → A5
+OLED VCC → 5V
+OLED GND → GND
 ```
 
 ### 验收
