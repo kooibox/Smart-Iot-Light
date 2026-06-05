@@ -23,6 +23,7 @@ const unsigned long WEB_INTERVAL_MS     = 200;   /* 网页刷新间隔          
 const unsigned long OLED_INTERVAL_MS    = 500;   /* OLED 刷新间隔               */
 const unsigned long DHT_INTERVAL_MS     = 2000;  /* DHT11 读取间隔(≥1s 数据手册)*/
 const unsigned long DEBOUNCE_DELAY_MS   = 50;    /* 按键消抖延时                */
+const unsigned long LONG_PRESS_THRESHOLD_MS = 1000; /* 长按判定阈值 (1秒)       */
 const unsigned long PIR_COOLDOWN_MS     = 3000;  /* PIR 触发冷却时间            */
 
 /* 灯光控制参数 --------------------------------------------------------------*/

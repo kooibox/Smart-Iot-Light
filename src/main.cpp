@@ -72,9 +72,17 @@ void setup() {
 
 /* loop ————————————————————————————————————————————————————————————————————*/
 void loop() {
-    /* 按键切换模式 (加分项：独立按键切换 AUTO/MANUAL) */
-    if (g_button.isPressed()) {
+    /* 按键扫描：短按切换模式，长按强制回 AUTO */
+    ButtonEvent btn_event = g_button.scan();
+    if (btn_event == ButtonEvent::SHORT_PRESS) {
         g_modeMgr.toggleMode();
+        Serial.print(F("[BTN] Mode → "));
+        Serial.println(g_modeMgr.currentMode() == SystemMode::AUTO ? F("AUTO") : F("MANUAL"));
+        g_led.blink(2);
+    } else if (btn_event == ButtonEvent::LONG_PRESS) {
+        g_modeMgr.setMode(SystemMode::AUTO);
+        Serial.println(F("[BTN] Long press → AUTO"));
+        g_led.blink(5);
     }
 
     /* 自动模式控制逻辑 */

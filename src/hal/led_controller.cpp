@@ -39,3 +39,22 @@ bool LedController::isOn() const {
 uint8_t LedController::currentBrightness() const {
     return _brightness;
 }
+
+/* LED 闪烁反馈 (阻塞式，用于按键确认) -------------------------------------*/
+void LedController::blink(uint8_t times) {
+    bool was_on = _on;
+    uint8_t was_brightness = _brightness;
+
+    for (uint8_t i = 0; i < times; i++) {
+        analogWrite(PIN_LED, PWM_MAX);
+        delay(80);
+        analogWrite(PIN_LED, 0);
+        delay(80);
+    }
+
+    if (was_on) {
+        turnOn(was_brightness);
+    } else {
+        turnOff();
+    }
+}

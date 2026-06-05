@@ -1,33 +1,42 @@
 /*
  * @file    button.cpp
- * @brief   独立按键驱动实现 (内部上拉 + 软件消抖)
+ * @brief   独立按键驱动实现 — 内部上拉 + 软件消抖 + 长按检测
  */
 
 #include "hal/button.h"
 
-/* 初始化 (启用内部上拉) -----------------------------------------------------*/
 void Button::begin() {
     pinMode(PIN_BUTTON, INPUT_PULLUP);
 }
 
-/* 检测按键按下 (消抖后返回 true) -------------------------------------------*/
-bool Button::isPressed() {
+ButtonEvent Button::scan() {
     int reading = digitalRead(PIN_BUTTON);
     unsigned long now = millis();
 
-    /* 检测到电平变化，记录时间                                                */
     if (reading != _last_state) {
-        _last_debounce_ms = now;
+        _last_change_ms = now;
     }
 
-    /* 电平稳定超过消抖时间，且为按下状态(LOW)                                */
-    if ((now - _last_debounce_ms) > DEBOUNCE_DELAY_MS) {
-        if (reading == LOW) {
-            _last_state = reading;
-            return true;
-        }
+    if ((now - _last_change_ms) < DEBOUNCE_DELAY_MS) {
+        _last_state = reading;
+        return ButtonEvent::NONE;
     }
 
     _last_state = reading;
-    return false;
+
+    if (reading == LOW) {
+        if (_press_start_ms == 0) {
+            _press_start_ms = now;
+            _long_fired = false;
+        }
+
+        if (!_long_fired && (now - _press_start_ms) >= LONG_PRESS_THRESHOLD_MS) {
+            _long_fired = true;
+            return ButtonEvent::LONG_PRESS;
+        }
+    } else {
+        _press_start_ms = 0;
+    }
+
+    return ButtonEvent::NONE;
 }

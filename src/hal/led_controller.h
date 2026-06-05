@@ -14,15 +14,16 @@
 class LedController {
 public:
     void begin();
-    void turnOn();                       /* 全亮                              */
-    void turnOn(uint8_t brightness);     /* 按指定亮度点亮                     */
-    void turnOff();                      /* 关闭                               */
-    bool isOn() const;                   /* 当前是否点亮                       */
-    uint8_t currentBrightness() const;   /* 当前亮度值                         */
+    void turnOn();
+    void turnOn(uint8_t brightness);
+    void turnOff();
+    bool isOn() const;
+    uint8_t currentBrightness() const;
+    void blink(uint8_t times);
 
 private:
-    bool _on = false;             /* 开关状态                                  */
-    uint8_t _brightness = 0;      /* 当前PWM亮度值(0~255)                      */
+    bool _on = false;
+    uint8_t _brightness = 0;
 };
 
 #endif /* HAL_LED_CONTROLLER_H */
