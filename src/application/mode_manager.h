@@ -1,3 +1,8 @@
+/*
+ * @file    mode_manager.h
+ * @brief   系统模式管理器 — 自动/手动模式切换与控制逻辑
+ */
+
 #ifndef APP_MODE_MANAGER_H
 #define APP_MODE_MANAGER_H
 
@@ -7,29 +12,30 @@
 #include "hal/light_sensor.h"
 #include "hal/led_controller.h"
 
+/* 模式管理器类 -------------------------------------------------------------*/
 class ModeManager {
 public:
     ModeManager(PirSensor& pir, LightSensor& light, LedController& led);
 
     void begin();
-    void setMode(SystemMode mode);
-    SystemMode currentMode() const;
-    void toggleMode();
-    void update();
+    void setMode(SystemMode mode);   /* 设定工作模式                          */
+    SystemMode currentMode() const;  /* 获取当前模式                          */
+    void toggleMode();               /* 切换 AUTO ↔ MANUAL                   */
+    void update();                   /* 自动模式下的控制逻辑                  */
 
-    void manualLedOn();
-    void manualLedOff();
-    bool isManualLedOn() const;
+    void manualLedOn();              /* 手动开灯                              */
+    void manualLedOff();             /* 手动关灯                              */
+    bool isManualLedOn() const;      /* 手动模式下灯是否亮                    */
 
 private:
-    void _autoControl();
+    void _autoControl();  /* 自动控制：黑夜+有人→开灯，否则关灯              */
 
-    PirSensor&      _pir;
-    LightSensor&    _light;
-    LedController&  _led;
-    SystemMode      _mode;
-    bool            _manual_led_on;
-    unsigned long   _last_update_ms;
+    PirSensor&      _pir;           /* 人体红外传感器引用                      */
+    LightSensor&    _light;         /* 光敏传感器引用                          */
+    LedController&  _led;           /* LED 控制器引用                          */
+    SystemMode      _mode;          /* 当前工作模式                            */
+    bool            _manual_led_on; /* 手动模式下的 LED 状态                   */
+    unsigned long   _last_update_ms;/* 上次更新时间戳                          */
 };
 
-#endif
+#endif /* APP_MODE_MANAGER_H */

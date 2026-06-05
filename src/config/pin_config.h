@@ -1,13 +1,13 @@
-/**
- * @file pin_config.h
- * @brief Arduino UNO R3 pin definitions for IoT Smart Lighting System
+/*
+ * @file    pin_config.h
+ * @brief   引脚定义 — Arduino UNO R3 物联网智能照明系统
  *
- * Pin mapping (Arduino UNO R3):
- *   D0~D13: Digital I/O
- *   A0~A5:  Analog Input
+ * 引脚分配说明：
+ *   D0~D13：数字 I/O
+ *   A0~A5 ：模拟输入
  *
- * ESP-01 uses SoftwareSerial on D2(RX) and D3(TX).
- * ESP-01 is 3.3V ONLY - do NOT connect to 5V!
+ * ESP-01 使用 SoftwareSerial 连接 D2(RX) 和 D3(TX)。
+ * 注意：ESP-01 仅支持 3.3V 供电，严禁接 5V！
  */
 
 #ifndef PIN_CONFIG_H
@@ -15,66 +15,43 @@
 
 #include <Arduino.h>
 
-// ============================================================================
-// Sensor Pin Definitions
-// ============================================================================
+/* Includes ------------------------------------------------------------------*/
 
-/** HC-SR501 PIR motion sensor digital output pin */
-#define PIN_PIR_SENSOR      4
+/* Sensor 引脚定义 -----------------------------------------------------------*/
+#define PIN_PIR_SENSOR      4   /* HC-SR501 人体红外传感器 数字输出           */
+#define PIN_LIGHT_SENSOR_D  5   /* 光敏模块(LM393) 数字输出                   */
+#define PIN_LIGHT_SENSOR_A  A0  /* 光敏模块 模拟输出(用于PWM调光加分项)       */
 
-/** Photoresistor module (LM393) digital output pin */
-#define PIN_LIGHT_SENSOR_D  5
-/** Photoresistor module (LM393) analog output pin (for PWM dimming bonus) */
-#define PIN_LIGHT_SENSOR_A  A0
+/* Actuator 引脚定义 ---------------------------------------------------------*/
+#define PIN_LED             6   /* LED 正极(串联 220Ω 限流电阻)               */
+#define PIN_OLED_SDA        A4  /* OLED SSD1306 I2C 数据线 (加分项)           */
+#define PIN_OLED_SCL        A5  /* OLED SSD1306 I2C 时钟线 (加分项)           */
+#define PIN_DHT11           7   /* DHT11 温湿度传感器数据线 (加分项)           */
+#define PIN_BUTTON          8   /* 独立按键输入 (内部上拉) (加分项)            */
+#define PIN_VOICE           9   /* 语音识别模块 (加分项)                       */
 
-// ============================================================================
-// Actuator Pin Definitions
-// ============================================================================
-
-/** LED anode (with 220Ω series resistor) */
-#define PIN_LED             6
-
-/** Optional: OLED I2C pins (SSD1306) */
-#define PIN_OLED_SDA        A4
-#define PIN_OLED_SCL        A5
-
-/** Optional: DHT11 data pin */
-#define PIN_DHT11           7
-
-/** Optional:独立按键 (with external pull-up or internal pull-up) */
-#define PIN_BUTTON          8
-
-/** Optional: Voice recognition module pin */
-#define PIN_VOICE           9
-
-// ============================================================================
-// ESP-01 WiFi Module (SoftwareSerial)
-// ============================================================================
-
-/**
- * ESP-01 uses 3.3V logic level ONLY.
- * TX of ESP-01 -> RX of Arduino (pin 2 via SoftwareSerial)
- * RX of ESP-01 -> TX of Arduino (pin 3 via SoftwareSerial) via voltage divider!
+/* ESP-01 WiFi 模块 (SoftwareSerial) -----------------------------------------
  *
- * Voltage divider (3.3V -> 5V tolerant):
+ * 接线注意事项：
+ *   ESP-01 TX → Arduino D2 (RX) 直连 (3.3V 电平 Arduino 可识别)
+ *   ESP-01 RX → Arduino D3 (TX) 需通过分压电路 (3.3V → 5V 电平转换)
+ *
+ * 推荐分压电路：
  *   ESP-01 TX --[1kΩ]--+--[2.2kΩ]-- GND
- *                       +-- Arduino RX (D2)
+ *                       +-- Arduino D2 (RX)
  *
- * Or use a logic level converter module for safety.
- */
-#define PIN_ESP01_RX        2   /* Arduino RX (connect to ESP-01 TX) */
-#define PIN_ESP01_TX        3   /* Arduino TX (connect to ESP-01 RX via divider) */
+ * 也可直接使用逻辑电平转换模块，更安全可靠。
+ * ---------------------------------------------------------------------------*/
+#define PIN_ESP01_RX        2   /* Arduino D2 (RX) ← ESP-01 TX               */
+#define PIN_ESP01_TX        3   /* Arduino D3 (TX) → ESP-01 RX (经分压)      */
 
-// ============================================================================
-// Validation (compile-time checks)
-// ============================================================================
-
+/* 编译时校验 ----------------------------------------------------------------*/
 #if PIN_ESP01_RX == PIN_ESP01_TX
-#error "ESP-01 RX and TX pins must be different"
+#error "ESP-01 的 RX 和 TX 引脚不能相同"
 #endif
 
 #if PIN_LED == PIN_PIR_SENSOR || PIN_LED == PIN_LIGHT_SENSOR_D
-#error "LED pin conflicts with sensor pin"
+#error "LED 引脚与传感器引脚冲突"
 #endif
 
 #endif /* PIN_CONFIG_H */

@@ -1,3 +1,8 @@
+/*
+ * @file    dht11_sensor.h
+ * @brief   DHT11 温湿度传感器驱动 (加分项)
+ */
+
 #ifndef HAL_DHT11_SENSOR_H
 #define HAL_DHT11_SENSOR_H
 
@@ -5,19 +10,20 @@
 #include "config/pin_config.h"
 #include "config/system_config.h"
 
+/* DHT11 温湿度传感器类 -----------------------------------------------------*/
 class Dht11Sensor {
 public:
     void begin();
-    bool read();
-    float temperature() const;
-    float humidity() const;
-    bool isValid() const;
+    bool read();                 /* 读取传感器数据，成功返回 true              */
+    float temperature() const;   /* 获取温度 (°C)                              */
+    float humidity() const;      /* 获取湿度 (%RH)                             */
+    bool isValid() const;        /* 数据是否有效                               */
 
 private:
-    float _temperature = 0.0f;
-    float _humidity = 0.0f;
-    bool _valid = false;
-    unsigned long _last_read_ms = 0;
+    float _temperature = 0.0f;   /* 温度值                                     */
+    float _humidity = 0.0f;      /* 湿度值                                     */
+    bool  _valid = false;        /* 数据有效标志                               */
+    unsigned long _last_read_ms = 0; /* 上次读取时间戳                         */
 };
 
-#endif
+#endif /* HAL_DHT11_SENSOR_H */

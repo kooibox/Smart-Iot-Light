@@ -1,3 +1,16 @@
+/*
+ * @file    main.cpp
+ * @brief   物联网智能照明系统 — 主程序入口
+ *
+ * 硬件平台：Arduino UNO R3 + ESP-01
+ * 功能概要：
+ *   - HC-SR501 人体感应
+ *   - 光敏电阻昼夜判断
+ *   - LED 自动/手动控制
+ *   - ESP-01 WiFi 远程控制
+ *   - OLED 显示 / DHT11 温湿度 (加分项)
+ */
+
 #include <Arduino.h>
 #include "config/pin_config.h"
 #include "config/system_config.h"
@@ -11,32 +24,29 @@
 #include "network/web_server.h"
 #include "application/mode_manager.h"
 
-// ---------------------------------------------------------------------------
-// Global objects
-// ---------------------------------------------------------------------------
-PirSensor       g_pir;
-LightSensor     g_light;
-LedController   g_led;
-Button          g_button;
-Dht11Sensor     g_dht;
-OledDisplay     g_oled;
-WifiManager     g_wifi;
-ModeManager     g_modeMgr(g_pir, g_light, g_led);
-WebServer       g_web(g_wifi, g_modeMgr);
+/* 全局对象 -----------------------------------------------------------------*/
+PirSensor       g_pir;          /* 人体红外传感器                             */
+LightSensor     g_light;        /* 光敏传感器                                 */
+LedController   g_led;          /* LED 控制器                                 */
+Button          g_button;       /* 独立按键 (加分项)                          */
+Dht11Sensor     g_dht;          /* DHT11 温湿度传感器 (加分项)                */
+OledDisplay     g_oled;         /* OLED 显示屏 (加分项)                       */
+WifiManager     g_wifi;         /* ESP-01 WiFi 管理器                         */
+ModeManager     g_modeMgr(g_pir, g_light, g_led); /* 模式管理器               */
+WebServer       g_web(g_wifi, g_modeMgr);         /* 网页服务器               */
 
-// WiFi credentials (configure for your network)
+/* WiFi 连接参数 (请根据实际网络修改) --------------------------------------*/
 const char* WIFI_SSID     = "YOUR_SSID";
 const char* WIFI_PASSWORD = "YOUR_PASSWORD";
 
-// ---------------------------------------------------------------------------
-// setup()
-// ---------------------------------------------------------------------------
+/* setup ———————————————————————————————————————————————————————————————————*/
 void setup() {
     Serial.begin(SERIAL_BAUD);
     while (!Serial) { ; }
 
     Serial.println(F("=== IoT Smart Lighting System ==="));
 
+    /* 初始化所有硬件模块 */
     g_pir.begin();
     g_light.begin();
     g_led.begin();
@@ -45,6 +55,7 @@ void setup() {
     g_modeMgr.begin();
     g_oled.begin();
 
+    /* 连接 WiFi */
     Serial.println(F("Connecting to WiFi..."));
     if (g_wifi.connect(WIFI_SSID, WIFI_PASSWORD)) {
         Serial.print(F("WiFi connected. IP: "));
@@ -53,34 +64,32 @@ void setup() {
         Serial.println(F("WiFi connection failed"));
     }
 
+    /* 启动网页服务器 */
     g_web.begin();
 
     Serial.println(F("System ready."));
 }
 
-// ---------------------------------------------------------------------------
-// loop()
-// ---------------------------------------------------------------------------
+/* loop ————————————————————————————————————————————————————————————————————*/
 void loop() {
-    // Button mode toggle
+    /* 按键切换模式 (加分项：独立按键切换 AUTO/MANUAL) */
     if (g_button.isPressed()) {
         g_modeMgr.toggleMode();
     }
 
-    // Auto mode control logic
+    /* 自动模式控制逻辑 */
     g_modeMgr.update();
 
-    // Web client handling
+    /* 处理网页远程控制请求 */
     g_web.handleClient();
 
-    // --- Display update ---
-    SystemMode mode = g_modeMgr.currentMode();
-    g_oled.showMode(mode == SystemMode::AUTO ? "AUTO" : "MANUAL");
+    /* 更新 OLED 显示信息 */
+    g_oled.showMode(g_modeMgr.currentMode() == SystemMode::AUTO ? "AUTO" : "MANUAL");
     g_oled.showLightStatus(g_light.isDark() ? "DARK" : "BRIGHT");
     g_oled.showHumanDetected(g_pir.isHumanDetected());
     g_oled.showLedStatus(g_led.isOn(), g_led.currentBrightness());
 
-    // DHT11 read (bonus)
+    /* DHT11 温湿度采集 (加分项) */
     if (g_dht.read()) {
         g_oled.showTemperature(g_dht.temperature(), g_dht.humidity());
         g_web.setTemperature(g_dht.temperature());
