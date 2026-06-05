@@ -1,59 +1,62 @@
 /*
  * @file    led_controller.cpp
- * @brief   LED 灯控制驱动实现
+ * @brief   RGB LED 灯控制驱动实现 (共阴极, 3路 PWM)
  */
 
 #include "hal/led_controller.h"
 
-/* 初始化 -------------------------------------------------------------------*/
 void LedController::begin() {
-    pinMode(PIN_LED, OUTPUT);
+    pinMode(PIN_LED_R, OUTPUT);
+    pinMode(PIN_LED_G, OUTPUT);
+    pinMode(PIN_LED_B, OUTPUT);
     turnOff();
 }
 
-/* 全亮 ---------------------------------------------------------------------*/
-void LedController::turnOn() {
-    turnOn(AUTO_BRIGHTNESS_FULL);
+void LedController::setColor(uint8_t r, uint8_t g, uint8_t b) {
+    _color = {r, g, b};
+    _on = (r > 0 || g > 0 || b > 0);
+    analogWrite(PIN_LED_R, r);
+    analogWrite(PIN_LED_G, g);
+    analogWrite(PIN_LED_B, b);
 }
 
-/* 按指定亮度点亮 -----------------------------------------------------------*/
-void LedController::turnOn(uint8_t brightness) {
-    _brightness = brightness;
-    _on = true;
-    analogWrite(PIN_LED, _brightness);
+void LedController::setColor(const RgbColor& color) {
+    setColor(color.r, color.g, color.b);
 }
 
-/* 关闭 ---------------------------------------------------------------------*/
 void LedController::turnOff() {
-    _brightness = 0;
+    _color = {0, 0, 0};
     _on = false;
-    analogWrite(PIN_LED, 0);
+    analogWrite(PIN_LED_R, 0);
+    analogWrite(PIN_LED_G, 0);
+    analogWrite(PIN_LED_B, 0);
 }
 
-/* 获取开关状态 -------------------------------------------------------------*/
 bool LedController::isOn() const {
     return _on;
 }
 
-/* 获取当前亮度 -------------------------------------------------------------*/
-uint8_t LedController::currentBrightness() const {
-    return _brightness;
+RgbColor LedController::currentColor() const {
+    return _color;
 }
 
-/* LED 闪烁反馈 (阻塞式，用于按键确认) -------------------------------------*/
 void LedController::blink(uint8_t times) {
+    blink(times, Colors::WHITE);
+}
+
+void LedController::blink(uint8_t times, const RgbColor& color) {
+    RgbColor saved = _color;
     bool was_on = _on;
-    uint8_t was_brightness = _brightness;
 
     for (uint8_t i = 0; i < times; i++) {
-        analogWrite(PIN_LED, PWM_MAX);
+        setColor(color);
         delay(80);
-        analogWrite(PIN_LED, 0);
+        turnOff();
         delay(80);
     }
 
     if (was_on) {
-        turnOn(was_brightness);
+        setColor(saved);
     } else {
         turnOff();
     }

@@ -23,7 +23,9 @@
 #define PIN_LIGHT_SENSOR_A  A0  /* 光敏模块 模拟输出(用于PWM调光加分项)       */
 
 /* Actuator 引脚定义 ---------------------------------------------------------*/
-#define PIN_LED             6   /* LED 正极(串联 220Ω 限流电阻)               */
+#define PIN_LED_R           9   /* RGB LED 红色通道 (PWM)                      */
+#define PIN_LED_G           10  /* RGB LED 绿色通道 (PWM)                      */
+#define PIN_LED_B           11  /* RGB LED 蓝色通道 (PWM)                      */
 #define PIN_OLED_SDA        A4  /* OLED SSD1306 I2C 数据线 (加分项)           */
 #define PIN_OLED_SCL        A5  /* OLED SSD1306 I2C 时钟线 (加分项)           */
 #define PIN_DHT11           7   /* DHT11 温湿度传感器数据线 (加分项)           */
@@ -50,8 +52,8 @@
 #error "ESP-01 的 RX 和 TX 引脚不能相同"
 #endif
 
-#if PIN_LED == PIN_PIR_SENSOR || PIN_LED == PIN_LIGHT_SENSOR_D
-#error "LED 引脚与传感器引脚冲突"
+#if PIN_LED_R == PIN_PIR_SENSOR || PIN_LED_G == PIN_LIGHT_SENSOR_D
+#error "RGB LED 引脚与传感器引脚冲突"
 #endif
 
 #endif /* PIN_CONFIG_H */

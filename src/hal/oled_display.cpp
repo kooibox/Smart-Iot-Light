@@ -50,9 +50,9 @@ void OledDisplay::showHumanDetected(bool detected) {
     snprintf(line_human, sizeof(line_human), "HUMAN:%s", detected ? "YES" : "NO");
 }
 
-void OledDisplay::showLedStatus(bool on, uint8_t brightness) {
+void OledDisplay::showLedStatus(bool on, uint8_t r, uint8_t g, uint8_t b) {
     if (on) {
-        snprintf(line_led, sizeof(line_led), "LED:ON %d", brightness);
+        snprintf(line_led, sizeof(line_led), "LED:ON %d,%d,%d", r, g, b);
     } else {
         snprintf(line_led, sizeof(line_led), "LED:OFF");
     }

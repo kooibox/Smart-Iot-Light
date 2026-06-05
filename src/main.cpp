@@ -78,11 +78,11 @@ void loop() {
         g_modeMgr.toggleMode();
         Serial.print(F("[BTN] Mode → "));
         Serial.println(g_modeMgr.currentMode() == SystemMode::AUTO ? F("AUTO") : F("MANUAL"));
-        g_led.blink(2);
+        g_led.blink(2, g_modeMgr.currentMode() == SystemMode::AUTO ? Colors::GREEN : Colors::BLUE);
     } else if (btn_event == ButtonEvent::LONG_PRESS) {
         g_modeMgr.setMode(SystemMode::AUTO);
         Serial.println(F("[BTN] Long press → AUTO"));
-        g_led.blink(5);
+        g_led.blink(5, Colors::GREEN);
     }
 
     /* 自动模式控制逻辑 */
@@ -95,7 +95,8 @@ void loop() {
     g_oled.showMode(g_modeMgr.currentMode() == SystemMode::AUTO ? "AUTO" : "MANUAL");
     g_oled.showLightStatus(g_light.isDark() ? "DARK" : "BRIGHT");
     g_oled.showHumanDetected(g_pir.isHumanDetected());
-    g_oled.showLedStatus(g_led.isOn(), g_led.currentBrightness());
+    RgbColor rgb = g_led.currentColor();
+    g_oled.showLedStatus(g_led.isOn(), rgb.r, rgb.g, rgb.b);
 
     /* DHT11 温湿度采集 (加分项) */
     if (g_dht.read()) {

@@ -67,24 +67,17 @@ void ModeManager::_autoControl() {
     bool human_present = _pir.isHumanDetected();
 
     if (is_dark && human_present) {
-        _led.turnOn();
+        _led.setColor(255, 200, 150);
     } else {
         _led.turnOff();
     }
-
-    /* TODO: 加分项 — PWM 自适应调光
-     *   int light_val = analogRead(PIN_LIGHT_SENSOR_A);
-     *   uint8_t brightness = map(light_val, 0, 1023, 255, 0);
-     *   brightness = constrain(brightness, PWM_MIN, PWM_MAX);
-     *   _led.turnOn(brightness);
-     */
 }
 
 /* 手动开灯 (仅在手动模式下生效) -------------------------------------------*/
 void ModeManager::manualLedOn() {
     if (_mode == SystemMode::MANUAL) {
         _manual_led_on = true;
-        _led.turnOn();
+        _led.setColor(255, 200, 150);
     }
 }
 
