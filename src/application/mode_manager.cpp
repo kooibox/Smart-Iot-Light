@@ -49,9 +49,9 @@ void ModeManager::update() {
 
 void ModeManager::_autoControl() {
     bool is_dark = _light.isDark();
-    bool有人 = _pir.isHumanDetected();
+    bool human_present = _pir.isHumanDetected();
 
-    if (is_dark && 有人) {
+    if (is_dark && human_present) {
         _led.turnOn();
     } else {
         _led.turnOff();
