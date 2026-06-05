@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "author": "IoT Smart Lighting",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-breadboard", "id": "bb", "top": 280, "left": -120, "attrs": { "size": "full" } },
+    { "type": "wokwi-hc-sr501", "id": "pir", "top": 300, "left": -100, "attrs": {} },
+    { "type": "wokwi-photoresistor-sensor", "id": "light", "top": 300, "left": 60, "attrs": {} },
+    { "type": "wokwi-dht11", "id": "dht", "top": 300, "left": 220, "attrs": {} },
+    { "type": "wokwi-oled-ssd1306", "id": "oled", "top": 300, "left": 380, "attrs": { "addr": "0x3C" } },
+    { "type": "wokwi-rgb-led", "id": "rgb", "top": 340, "left": 540, "attrs": { "common": "cathode" } },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 340, "left": 660, "attrs": { "color": "green", "label": "MODE" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 360, "left": 510, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 360, "left": 550, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 360, "left": 590, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    ["uno:5V", "bb:5V", "red", ["h0"]],
+    ["uno:GND", "bb:GND", "black", ["h0"]],
+
+    ["bb:5V", "pir:VCC", "red", ["v0"]],
+    ["bb:GND", "pir:GND", "black", ["v0"]],
+    ["uno:4", "pir:OUT", "yellow", ["v0"]],
+
+    ["bb:5V", "light:VCC", "red", ["v0"]],
+    ["bb:GND", "light:GND", "black", ["v0"]],
+    ["uno:5", "light:D0", "orange", ["v0"]],
+    ["uno:A0", "light:A0", "white", ["v0"]],
+
+    ["bb:5V", "dht:VCC", "red", ["v0"]],
+    ["bb:GND", "dht:GND", "black", ["v0"]],
+    ["uno:7", "dht:SDA", "cyan", ["v0"]],
+
+    ["bb:GND", "oled:GND", "black", ["v0"]],
+    ["bb:5V", "oled:VCC", "red", ["v0"]],
+    ["uno:A4", "oled:SDA", "blue", ["v0"]],
+    ["uno:A5", "oled:SCL", "purple", ["v0"]],
+
+    ["uno:9", "r1:1", "red", ["v0"]],
+    ["r1:2", "rgb:R", "red", ["v0"]],
+    ["uno:10", "r2:1", "green", ["v0"]],
+    ["r2:2", "rgb:G", "green", ["v0"]],
+    ["uno:11", "r3:1", "blue", ["v0"]],
+    ["r3:2", "rgb:B", "blue", ["v0"]],
+    ["bb:GND", "rgb:COM", "black", ["v0"]],
+
+    ["uno:D8", "btn:1.l", "gray", ["v0"]],
+    ["bb:GND", "btn:2.l", "black", ["v0"]]
+  ]
+}
