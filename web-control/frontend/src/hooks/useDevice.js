@@ -12,11 +12,11 @@ export function useDevice() {
         temperature: 0,
         humidity: 0,
     });
+    const [logs, setLogs] = useState([]);
     const [connected, setConnected] = useState(false);
     const wsRef = useRef(null);
     const reconnectRef = useRef(null);
 
-    /* WebSocket 连接管理 */
     const connectWs = useCallback(() => {
         if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
@@ -34,8 +34,17 @@ export function useDevice() {
             ws.onmessage = (event) => {
                 try {
                     const msg = JSON.parse(event.data);
+
                     if (msg.type === 'status' && msg.data) {
                         setStatus(msg.data);
+                    } else if (msg.type === 'logs-init' && msg.data) {
+                        setLogs(msg.data);
+                    } else if (msg.type === 'log' && msg.data) {
+                        setLogs(prev => {
+                            const next = [...prev, msg.data];
+                            if (next.length > 200) next.splice(0, next.length - 200);
+                            return next;
+                        });
                     }
                 } catch { /* ignore */ }
             };
@@ -43,7 +52,6 @@ export function useDevice() {
             ws.onclose = () => {
                 setConnected(false);
                 wsRef.current = null;
-                /* 自动重连 */
                 reconnectRef.current = setTimeout(connectWs, 3000);
             };
 
@@ -63,7 +71,6 @@ export function useDevice() {
         };
     }, [connectWs]);
 
-    /* REST API 后备获取 */
     const fetchStatus = useCallback(async () => {
         try {
             const res = await fetch(`${API_BASE}/status`);
@@ -72,7 +79,6 @@ export function useDevice() {
         } catch { /* ignore */ }
     }, []);
 
-    /* 发送控制指令 */
     const sendCommand = useCallback(async (command) => {
         try {
             const res = await fetch(`${API_BASE}/control`, {
@@ -88,5 +94,9 @@ export function useDevice() {
         }
     }, []);
 
-    return { status, connected, sendCommand, fetchStatus };
+    const clearLogs = useCallback(() => {
+        setLogs([]);
+    }, []);
+
+    return { status, logs, connected, sendCommand, fetchStatus, clearLogs };
 }

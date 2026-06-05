@@ -2,40 +2,40 @@ import { useDevice } from './hooks/useDevice';
 import { Dashboard } from './components/Dashboard';
 
 export default function App() {
-    const { status, connected, sendCommand } = useDevice();
+    const { status, logs, connected, sendCommand, clearLogs } = useDevice();
 
     return (
         <div
             style={{
                 minHeight: '100vh',
+                position: 'relative',
                 background: `
-                    radial-gradient(ellipse 80% 60% at 50% 0%, oklch(25% 0.03 250 / 0.4), transparent),
-                    radial-gradient(ellipse 60% 50% at 80% 100%, oklch(25% 0.05 75 / 0.2), transparent),
+                    radial-gradient(ellipse 70% 55% at 20% 0%, oklch(55% 0.08 220 / 0.06), transparent),
+                    radial-gradient(ellipse 60% 50% at 80% 100%, oklch(70% 0.08 75 / 0.05), transparent),
                     var(--bg-base)
                 `,
-                position: 'relative',
             }}
         >
-            {/* 网格纹理叠加 */}
+            {/* Subtle top edge accent */}
             <div
                 style={{
                     position: 'fixed',
-                    inset: 0,
-                    backgroundImage: `
-                        linear-gradient(oklch(50% 0 0 / 0.03) 1px, transparent 1px),
-                        linear-gradient(90deg, oklch(50% 0 0 / 0.03) 1px, transparent 1px)
-                    `,
-                    backgroundSize: '48px 48px',
-                    pointerEvents: 'none',
-                    zIndex: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 3,
+                    background: `linear-gradient(90deg, var(--accent), var(--accent-warm), var(--accent))`,
+                    zIndex: 100,
                 }}
             />
 
             <div style={{ position: 'relative', zIndex: 1 }}>
                 <Dashboard
                     status={status}
+                    logs={logs}
                     connected={connected}
                     onCommand={sendCommand}
+                    onClearLogs={clearLogs}
                 />
             </div>
         </div>

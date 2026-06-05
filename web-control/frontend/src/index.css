@@ -9,49 +9,54 @@
  *    Mono:    'JetBrains Mono', monospace
  *
  *  Color Tokens (OKLCH):
- *    Dark industrial theme with amber accents
+ *    Warm minimal theme — light, airy, professional
+ *    Accent: Teal (technical/clean) + Amber (warmth/IoT)
  */
 
 :root {
-    /* Background hierarchy */
-    --bg-base:  oklch(12% 0.01 250);
-    --bg-card:  oklch(17% 0.015 250);
-    --bg-elevated: oklch(22% 0.02 250);
-    --bg-hover: oklch(27% 0.025 250);
+    /* Background hierarchy — warm off-white to pure white */
+    --bg-base:  oklch(97% 0.008 80);
+    --bg-card:  oklch(100% 0 0);
+    --bg-elevated: oklch(95% 0.005 80);
+    --bg-hover: oklch(93% 0.008 80);
 
-    /* Foreground hierarchy */
-    --fg-primary: oklch(92% 0.01 250);
-    --fg-secondary: oklch(65% 0.02 250);
-    --fg-muted: oklch(45% 0.02 250);
+    /* Foreground hierarchy — warm charcoal */
+    --fg-primary: oklch(18% 0.01 80);
+    --fg-secondary: oklch(42% 0.015 80);
+    --fg-muted: oklch(62% 0.01 80);
 
-    /* Accent — amber/gold for industrial IoT feel */
-    --accent:    oklch(70% 0.15 75);
-    --accent-dim: oklch(55% 0.12 75);
-    --accent-bg: oklch(30% 0.08 75 / 0.15);
+    /* Primary accent — Teal (clean, technical) */
+    --accent:    oklch(55% 0.15 220);
+    --accent-dim: oklch(45% 0.12 220);
+    --accent-bg: oklch(55% 0.15 220 / 0.1);
+
+    /* Secondary accent — Warm Amber */
+    --accent-warm:    oklch(70% 0.18 75);
+    --accent-warm-dim: oklch(60% 0.14 75);
+    --accent-warm-bg: oklch(70% 0.18 75 / 0.1);
 
     /* Semantic status colors */
-    --status-on:     oklch(65% 0.2 145);
-    --status-off:    oklch(45% 0.02 250);
-    --status-warn:   oklch(70% 0.15 75);
-    --status-danger: oklch(60% 0.2 30);
-    --status-info:   oklch(60% 0.15 220);
+    --status-on:     oklch(55% 0.18 145);
+    --status-off:    oklch(75% 0.01 80);
+    --status-warn:   oklch(70% 0.18 75);
+    --status-danger: oklch(55% 0.2 30);
+    --status-info:   oklch(55% 0.15 220);
 
-    /* Borders */
-    --border: oklch(30% 0.02 250 / 0.6);
-    --border-accent: oklch(55% 0.12 75 / 0.3);
+    /* Borders — soft warm gray */
+    --border: oklch(88% 0.008 80);
+    --border-accent: oklch(55% 0.15 220 / 0.2);
 
-    /* Shadows */
-    --shadow-sm:  0 1px 3px oklch(0% 0 0 / 0.3);
-    --shadow-md:  0 4px 12px oklch(0% 0 0 / 0.4);
-    --shadow-lg:  0 8px 30px oklch(0% 0 0 / 0.5);
-    --shadow-glow: 0 0 20px oklch(70% 0.15 75 / 0.15);
+    /* Shadows — warm, soft */
+    --shadow-sm:  0 1px 3px oklch(0% 0 0 / 0.06), 0 1px 2px oklch(0% 0 0 / 0.04);
+    --shadow-md:  0 4px 12px oklch(0% 0 0 / 0.08), 0 2px 4px oklch(0% 0 0 / 0.04);
+    --shadow-lg:  0 8px 30px oklch(0% 0 0 / 0.1), 0 4px 8px oklch(0% 0 0 / 0.04);
 
     /* Radius */
-    --radius-sm: 6px;
-    --radius-md: 10px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
     --radius-lg: 16px;
 
-    /* Typography scale */
+    /* Typography */
     --font-display: 'Bricolage Grotesque', sans-serif;
     --font-body: 'Source Sans 3', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
@@ -63,6 +68,7 @@ html {
     color: var(--fg-primary);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -70,31 +76,27 @@ body {
     min-height: 100vh;
 }
 
-/* Glow pulse animation for LED-on state */
+/* Pulse glow for active states */
 @keyframes pulse-glow {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
 }
 
 .led-glow {
     animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* Status dot animation */
+/* Status indicator blink */
 @keyframes blink {
     0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+    50% { opacity: 0.35; }
 }
 
-.status-dot {
-    animation: blink 1.5s ease-in-out infinite;
-}
-
-/* Card reveal animation */
+/* Card entrance animation */
 @keyframes fade-up {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(16px);
     }
     to {
         opacity: 1;
@@ -111,18 +113,36 @@ body {
 .card-enter:nth-child(3) { animation-delay: 160ms; }
 .card-enter:nth-child(4) { animation-delay: 240ms; }
 
+/* Stagger for grid children */
+.stagger-enter > * {
+    animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+}
+.stagger-enter > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-enter > *:nth-child(2) { animation-delay: 100ms; }
+.stagger-enter > *:nth-child(3) { animation-delay: 200ms; }
+.stagger-enter > *:nth-child(4) { animation-delay: 300ms; }
+
+/* Slow spin for loading */
+@keyframes spin-slow {
+    to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+    animation: spin-slow 3s linear infinite;
+}
+
+/* Responsive: split layout on mobile */
+@media (max-width: 820px) {
+    .main-split {
+        grid-template-columns: 1fr !important;
+    }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
-}
-
-/* Glass morphism utility */
-.glass {
-    background: oklch(22% 0.02 250 / 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
 }

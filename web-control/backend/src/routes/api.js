@@ -1,13 +1,8 @@
-/*
- *  API 路由：设备状态查询与控制
- */
-
 const { Router } = require('express');
 
 function createApiRouter(device) {
     const router = Router();
 
-    /* GET /api/status — 获取设备当前状态 */
     router.get('/status', (_req, res) => {
         res.json({
             success: true,
@@ -16,9 +11,14 @@ function createApiRouter(device) {
         });
     });
 
-    /* POST /api/control — 发送控制指令
-     *  body: { command: "ON" | "OFF" | "AUTO" | "MANUAL" }
-     */
+    router.get('/logs', (req, res) => {
+        const count = parseInt(req.query.count) || 50;
+        res.json({
+            success: true,
+            data: device.getLogs(count),
+        });
+    });
+
     router.post('/control', (req, res) => {
         const { command } = req.body;
 

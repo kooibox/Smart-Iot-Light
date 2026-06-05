@@ -1,24 +1,26 @@
 const btnBase = {
     padding: 'clamp(0.5rem, 1.5vw, 0.75rem) clamp(1rem, 2vw, 1.5rem)',
     borderRadius: 'var(--radius-sm)',
-    border: 'none',
+    border: '1px solid transparent',
     fontFamily: 'var(--font-display)',
     fontWeight: 600,
     fontSize: 'clamp(0.875rem, 1.5vw, 1rem)',
     cursor: 'pointer',
     transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
     letterSpacing: '0.02em',
-};
-
-const iconBtn = {
-    ...btnBase,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
+    outline: 'none',
 };
 
 export function ControlPanel({ mode, ledOn, onCommand }) {
     const isAuto = mode === 'AUTO';
+
+    const handleMouseEnter = (e) => {
+        if (e.currentTarget.disabled) return;
+        e.currentTarget.style.transform = 'translateY(-1px)';
+    };
+    const handleMouseLeave = (e) => {
+        e.currentTarget.style.transform = '';
+    };
 
     return (
         <div
@@ -28,117 +30,118 @@ export function ControlPanel({ mode, ledOn, onCommand }) {
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-lg)',
                 padding: 'clamp(1rem, 2vw, 1.5rem)',
+                boxShadow: 'var(--shadow-sm)',
             }}
         >
-            {/* 标题 */}
-            <div
-                style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 700,
-                    fontSize: 'clamp(1rem, 2vw, 1.25rem)',
-                    marginBottom: 'clamp(0.75rem, 1.5vw, 1rem)',
-                    color: 'var(--fg-primary)',
-                }}
-            >
-                远程控制
-            </div>
-
-            {/* 模式状态 */}
+            {/* Header */}
             <div
                 style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 8,
+                    justifyContent: 'space-between',
                     marginBottom: 'clamp(0.75rem, 1.5vw, 1rem)',
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: 'var(--radius-sm)',
-                    background: isAuto
-                        ? 'var(--status-info)15'
-                        : 'var(--status-warn)15',
-                    border: `1px solid ${isAuto ? 'var(--status-info)' : 'var(--status-warn)'}30`,
                 }}
             >
-                <span style={{ fontSize: '1rem' }}>
-                    {isAuto ? '🔄' : '🎮'}
+                <span
+                    style={{
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 700,
+                        fontSize: 'clamp(1rem, 2vw, 1.2rem)',
+                        color: 'var(--fg-primary)',
+                    }}
+                >
+                    远程控制
                 </span>
                 <span
                     style={{
-                        fontSize: '0.875rem',
-                        fontWeight: 500,
-                        color: isAuto ? 'var(--status-info)' : 'var(--status-warn)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '0.25rem 0.65rem',
+                        borderRadius: 20,
+                        fontSize: '0.7rem',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 600,
+                        background: isAuto ? 'var(--accent-bg)' : 'var(--accent-warm-bg)',
+                        color: isAuto ? 'var(--accent)' : 'var(--accent-warm)',
+                        letterSpacing: '0.03em',
                     }}
                 >
-                    当前模式：{isAuto ? '自动控制' : '手动控制'}
+                    <span style={{
+                        width: 5, height: 5, borderRadius: '50%',
+                        background: isAuto ? 'var(--accent)' : 'var(--accent-warm)',
+                        display: 'inline-block',
+                    }} />
+                    {isAuto ? '自动模式' : '手动模式'}
                 </span>
             </div>
 
-            {/* 控制按钮组 */}
+            {/* Control buttons */}
             <div
                 style={{
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr',
                     gap: 8,
-                    marginBottom: 8,
+                    marginBottom: 10,
                 }}
             >
-                {/* 开灯 */}
                 <button
                     style={{
-                        ...iconBtn,
-                        background: ledOn
-                            ? 'var(--status-on)'
-                            : 'var(--bg-elevated)',
-                        color: ledOn ? '#000' : 'var(--fg-secondary)',
-                        opacity: isAuto ? 0.4 : 1,
+                        ...btnBase,
+                        background: ledOn ? 'var(--status-on)' : 'var(--bg-elevated)',
+                        color: ledOn ? '#fff' : 'var(--fg-secondary)',
+                        borderColor: ledOn ? 'var(--status-on)' : 'var(--border)',
+                        opacity: isAuto ? 0.5 : 1,
                         cursor: isAuto ? 'not-allowed' : 'pointer',
-                        border: ledOn
-                            ? '1px solid var(--status-on)'
-                            : '1px solid var(--border)',
                     }}
                     disabled={isAuto}
                     onClick={() => onCommand('ON')}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
                 >
                     💡 开灯
                 </button>
 
-                {/* 关灯 */}
                 <button
                     style={{
-                        ...iconBtn,
-                        background: !ledOn
-                            ? 'var(--status-danger)'
-                            : 'var(--bg-elevated)',
+                        ...btnBase,
+                        background: !ledOn ? 'var(--status-danger)' : 'var(--bg-elevated)',
                         color: !ledOn ? '#fff' : 'var(--fg-secondary)',
-                        opacity: isAuto ? 0.4 : 1,
+                        borderColor: !ledOn ? 'var(--status-danger)' : 'var(--border)',
+                        opacity: isAuto ? 0.5 : 1,
                         cursor: isAuto ? 'not-allowed' : 'pointer',
-                        border: !ledOn
-                            ? '1px solid var(--status-danger)'
-                            : '1px solid var(--border)',
                     }}
                     disabled={isAuto}
                     onClick={() => onCommand('OFF')}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
                 >
                     🔌 关灯
                 </button>
             </div>
 
-            {/* 模式切换按钮 */}
+            {/* Mode toggle */}
             <button
                 style={{
                     ...btnBase,
                     width: '100%',
-                    background: isAuto
-                        ? 'var(--accent)'
-                        : 'var(--bg-elevated)',
-                    color: isAuto ? '#000' : 'var(--fg-secondary)',
-                    border: isAuto
-                        ? '1px solid var(--accent)'
-                        : '1px solid var(--border)',
-                    marginTop: 4,
+                    background: isAuto ? 'var(--bg-elevated)' : 'var(--accent-bg)',
+                    color: isAuto ? 'var(--fg-primary)' : 'var(--accent)',
+                    borderColor: isAuto ? 'var(--border)' : 'var(--border-accent)',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
                 }}
                 onClick={() => onCommand(isAuto ? 'MANUAL' : 'AUTO')}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
             >
-                {isAuto ? '🔁 切换到手动模式' : '🔄 切换到自动模式'}
+                <span style={{ fontSize: '0.9rem' }}>
+                    {isAuto ? '🎮' : '🔄'}
+                </span>
+                {isAuto ? '切换到手动模式' : '切换到自动模式'}
             </button>
         </div>
     );
