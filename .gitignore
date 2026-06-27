@@ -2,6 +2,13 @@
 .pio/
 .pioenvs/
 .piolibdeps/
+SmartLight_Nodemcu/.pio/
+SmartLight_Nodemcu/.pioenvs/
+SmartLight_Nodemcu/.piolibdeps/
+
+# Build output
+*/build/
+*/.build/
 
 # IDE / editor
 .idea/
